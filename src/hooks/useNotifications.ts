@@ -4,12 +4,13 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { getSocket } from '@/lib/socket'
 import type { NotificationItem } from '@/types'
+import type { Socket } from 'socket.io-client'
 
 export function useNotifications() {
   const { data: session } = useSession()
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const socketRef = useRef(getSocket(session?.user?.id))
+  const socketRef = useRef<Socket | null>(null)
 
   const fetchNotifications = useCallback(async () => {
     const r = await fetch('/api/notifications')
@@ -24,7 +25,11 @@ export function useNotifications() {
 
     fetchNotifications()
 
-    const socket = socketRef.current
+    const socket = getSocket(session.user.id)
+    socketRef.current = socket
+
+    if (!socket) return
+
     socket.connect()
     socket.emit('join-notifications')
 
