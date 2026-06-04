@@ -1,7 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
+import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { ChatWindow } from '@/components/chat/ChatWindow'
+import { ArrowLeft } from 'lucide-react'
+import type { MessageWithSender } from '@/types'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -26,25 +29,35 @@ export default async function EventChatPage({ params }: Props) {
 
   if (!isAllowed) redirect(`/events/${id}`)
 
-  const initialMessages = await prisma.message.findMany({
+  const rawMessages = await prisma.message.findMany({
     where: { eventId: id },
     include: { sender: { select: { id: true, name: true, image: true } } },
     orderBy: { createdAt: 'asc' },
     take: 50,
   })
 
+  const initialMessages: MessageWithSender[] = rawMessages.map((m) => ({
+    ...m,
+    createdAt: m.createdAt.toISOString(),
+  }))
+
   return (
     <div className="mx-auto flex h-[calc(100vh-5rem)] max-w-2xl flex-col">
       <div className="mb-4 flex items-center gap-3">
-        <a href={`/events/${id}`} className="text-muted-foreground hover:text-foreground">
-          ← Volver
-        </a>
-        <h1 className="font-semibold">{event.title}</h1>
+        <Link
+          href={`/events/${id}`}
+          className="flex items-center gap-1 text-muted-foreground transition hover:text-foreground"
+          aria-label="Volver al evento"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span className="text-sm">Volver</span>
+        </Link>
+        <h1 className="truncate font-semibold">{event.title}</h1>
       </div>
       <ChatWindow
         eventId={id}
         currentUserId={session.user.id!}
-        initialMessages={JSON.parse(JSON.stringify(initialMessages))}
+        initialMessages={initialMessages}
       />
     </div>
   )

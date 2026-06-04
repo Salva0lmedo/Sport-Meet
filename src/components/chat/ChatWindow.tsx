@@ -13,7 +13,10 @@ interface ChatWindowProps {
 }
 
 export function ChatWindow({ eventId, currentUserId, initialMessages }: ChatWindowProps) {
-  const { messages, sendMessage, isConnected } = useEventChat(eventId, initialMessages)
+  const { messages, sendMessage, sendTyping, isConnected, typingUsers } = useEventChat(
+    eventId,
+    initialMessages
+  )
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -33,21 +36,27 @@ export function ChatWindow({ eventId, currentUserId, initialMessages }: ChatWind
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
-          <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-            Sé el primero en escribir algo 👋
+          <div className="flex h-32 flex-col items-center justify-center gap-2 text-muted-foreground">
+            <span className="text-3xl">👋</span>
+            <span className="text-sm">Sé el primero en escribir algo</span>
           </div>
         )}
         {messages.map((msg) => (
-          <MessageBubble
-            key={msg.id}
-            message={msg}
-            isOwn={msg.sender.id === currentUserId}
-          />
+          <MessageBubble key={msg.id} message={msg} isOwn={msg.sender.id === currentUserId} />
         ))}
         <div ref={bottomRef} />
       </div>
 
-      <MessageInput onSend={sendMessage} />
+      {/* Typing indicator */}
+      {typingUsers.length > 0 && (
+        <div className="px-4 py-1 text-xs italic text-muted-foreground">
+          {typingUsers.length === 1
+            ? 'Alguien está escribiendo...'
+            : `${typingUsers.length} personas están escribiendo...`}
+        </div>
+      )}
+
+      <MessageInput onSend={sendMessage} onTyping={sendTyping} />
     </div>
   )
 }

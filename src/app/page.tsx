@@ -1,16 +1,21 @@
+import { auth } from '@/lib/auth'
+import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 const sports = [
-  { emoji: '⚽', label: 'Fútbol' },
-  { emoji: '🏀', label: 'Básket' },
-  { emoji: '🎾', label: 'Tenis' },
-  { emoji: '🏸', label: 'Pádel' },
-  { emoji: '🏃', label: 'Running' },
-  { emoji: '🚴', label: 'Ciclismo' },
+  { emoji: '⚽', label: 'Fútbol', value: 'FOOTBALL' },
+  { emoji: '🏀', label: 'Básket', value: 'BASKETBALL' },
+  { emoji: '🎾', label: 'Tenis', value: 'TENNIS' },
+  { emoji: '🏓', label: 'Pádel', value: 'PADEL' },
+  { emoji: '🏃', label: 'Running', value: 'RUNNING' },
+  { emoji: '🚴', label: 'Ciclismo', value: 'CYCLING' },
 ]
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const session = await auth()
+  if (session) redirect('/explore')
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
       {/* Header */}
@@ -57,8 +62,8 @@ export default function LandingPage() {
         <div className="flex flex-wrap justify-center gap-4">
           {sports.map((s) => (
             <Link
-              key={s.label}
-              href={`/explore?sport=${s.label.toUpperCase()}`}
+              key={s.value}
+              href={`/explore?sport=${s.value}`}
               className="flex items-center gap-2 rounded-full border bg-white px-5 py-2.5 text-sm font-medium shadow-sm transition hover:border-green-500 hover:shadow-md"
             >
               <span className="text-xl">{s.emoji}</span>

@@ -15,9 +15,18 @@ export function NotificationBell() {
   const { notifications, unreadCount, markAllRead } = useNotifications()
 
   return (
-    <DropdownMenu onOpenChange={(open) => { if (open && unreadCount > 0) markAllRead() }}>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open && unreadCount > 0) markAllRead()
+      }}
+    >
       <DropdownMenuTrigger asChild>
-        <button className="relative rounded-full p-2 hover:bg-gray-100 transition">
+        <button
+          className="relative rounded-full p-2 transition hover:bg-gray-100"
+          aria-label={
+            unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'
+          }
+        >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
@@ -29,8 +38,9 @@ export function NotificationBell() {
       <DropdownMenuContent align="end" className="w-80">
         <div className="px-3 py-2 font-semibold">Notificaciones</div>
         {notifications.length === 0 ? (
-          <div className="px-3 py-4 text-center text-sm text-muted-foreground">
-            Sin notificaciones
+          <div className="px-3 py-6 text-center">
+            <p className="text-2xl">🔔</p>
+            <p className="mt-1 text-sm text-muted-foreground">Sin notificaciones</p>
           </div>
         ) : (
           notifications.slice(0, 10).map((n) => (

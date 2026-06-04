@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { JoinButton } from '@/components/events/JoinButton'
 import { SportBadge } from '@/components/shared/SportBadge'
+import { ShareButton } from '@/components/events/ShareButton'
 import { LEVEL_LABELS, LEVEL_COLORS } from '@/types'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
@@ -40,6 +41,7 @@ export default async function EventDetailPage({ params }: Props) {
   const isParticipant = event.participations.some((p) => p.user.id === session?.user?.id)
   const spotsLeft = event.maxPlayers - event._count.participations
   const isFull = spotsLeft <= 0
+  const pct = Math.round((event._count.participations / event.maxPlayers) * 100)
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -60,13 +62,12 @@ export default async function EventDetailPage({ params }: Props) {
               </span>
             </div>
           </div>
-          {!isCreator && (
-            <JoinButton
-              eventId={event.id}
-              isParticipant={isParticipant}
-              isFull={isFull}
-            />
-          )}
+          <div className="flex items-center gap-2">
+            <ShareButton title={event.title} />
+            {!isCreator && (
+              <JoinButton eventId={event.id} isParticipant={isParticipant} isFull={isFull} />
+            )}
+          </div>
         </div>
 
         {event.description && (
@@ -75,39 +76,53 @@ export default async function EventDetailPage({ params }: Props) {
 
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Calendar className="h-4 w-4" />
+            <Calendar className="h-4 w-4 shrink-0" />
             {format(new Date(event.date), "EEEE d 'de' MMMM, HH:mm", { locale: es })}
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <MapPin className="h-4 w-4" />
-            {event.locationName}
+            <MapPin className="h-4 w-4 shrink-0" />
+            <span className="line-clamp-1">{event.locationName}</span>
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Users className="h-4 w-4" />
+            <Users className="h-4 w-4 shrink-0" />
             {event._count.participations}/{event.maxPlayers} jugadores
             {isFull && <span className="ml-1 text-destructive">(Completo)</span>}
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4 shrink-0" />
             {event._count.messages} mensajes
           </div>
+        </div>
+
+        {/* Capacity bar */}
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+          <div
+            className={cn(
+              'h-full rounded-full transition-all',
+              isFull ? 'bg-red-500' : pct >= 75 ? 'bg-yellow-500' : 'bg-green-500'
+            )}
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
 
       {/* Creator */}
       <div className="rounded-2xl border bg-white p-6 shadow-sm">
         <h2 className="mb-4 font-semibold">Organizador</h2>
-        <Link href={`/profile/${event.creator.id}`} className="flex items-center gap-3 hover:opacity-80">
+        <Link
+          href={`/profile/${event.creator.id}`}
+          className="flex items-center gap-3 hover:opacity-80"
+        >
           {event.creator.image ? (
             <Image
               src={event.creator.image}
-              alt={event.creator.name ?? ''}
+              alt={event.creator.name ?? 'Organizador'}
               width={40}
               height={40}
               className="rounded-full"
             />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700 font-semibold">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-semibold text-green-700">
               {event.creator.name?.[0] ?? '?'}
             </div>
           )}
@@ -120,36 +135,36 @@ export default async function EventDetailPage({ params }: Props) {
         <h2 className="mb-4 font-semibold">
           Participantes ({event._count.participations}/{event.maxPlayers})
         </h2>
-        <div className="flex flex-wrap gap-3">
-          {event.participations.map(({ user }) => (
-            <Link key={user.id} href={`/profile/${user.id}`}>
-              {user.image ? (
-                <Image
-                  src={user.image}
-                  alt={user.name ?? ''}
-                  width={36}
-                  height={36}
-                  className="rounded-full ring-2 ring-white hover:ring-green-400 transition"
-                  title={user.name ?? ''}
-                />
-              ) : (
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-medium"
-                  title={user.name ?? ''}
-                >
-                  {user.name?.[0] ?? '?'}
-                </div>
-              )}
-            </Link>
-          ))}
-          {spotsLeft > 0 &&
-            Array.from({ length: Math.min(spotsLeft, 5) }).map((_, i) => (
-              <div
-                key={i}
-                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-gray-300 text-gray-400"
-              />
+        {event.participations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Aún no hay participantes. ¡Sé el primero!</p>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            {event.participations.map(({ user }) => (
+              <Link key={user.id} href={`/profile/${user.id}`} title={user.name ?? 'Usuario'}>
+                {user.image ? (
+                  <Image
+                    src={user.image}
+                    alt={user.name ?? ''}
+                    width={36}
+                    height={36}
+                    className="rounded-full ring-2 ring-white transition hover:ring-green-400"
+                  />
+                ) : (
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-medium">
+                    {user.name?.[0] ?? '?'}
+                  </div>
+                )}
+              </Link>
             ))}
-        </div>
+            {spotsLeft > 0 &&
+              Array.from({ length: Math.min(spotsLeft, 5) }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-gray-300 text-gray-400"
+                />
+              ))}
+          </div>
+        )}
       </div>
 
       {/* Chat link */}

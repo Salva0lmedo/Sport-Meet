@@ -43,7 +43,8 @@ export function Navbar({ user }: NavbarProps) {
           <Button size="sm" asChild>
             <Link href="/events/create">
               <Plus className="mr-1.5 h-4 w-4" />
-              Crear quedada
+              <span className="hidden sm:inline">Crear quedada</span>
+              <span className="sm:hidden">Crear</span>
             </Link>
           </Button>
 
@@ -52,17 +53,20 @@ export function Navbar({ user }: NavbarProps) {
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-full ring-2 ring-transparent hover:ring-green-400 transition">
+                <button
+                  className="flex items-center gap-2 rounded-full ring-2 ring-transparent transition hover:ring-green-400"
+                  aria-label="Menú de usuario"
+                >
                   {user.image ? (
                     <Image
                       src={user.image}
-                      alt={user.name ?? ''}
+                      alt={user.name ?? 'Avatar'}
                       width={32}
                       height={32}
                       className="rounded-full"
                     />
                   ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-green-700 text-sm font-semibold">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-sm font-semibold text-green-700">
                       {user.name?.[0] ?? <UserIcon className="h-4 w-4" />}
                     </div>
                   )}
@@ -70,7 +74,9 @@ export function Navbar({ user }: NavbarProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <div className="px-2 py-1.5 text-sm font-medium">{user.name}</div>
-                <div className="px-2 pb-1.5 text-xs text-muted-foreground">{user.email}</div>
+                <div className="max-w-[172px] truncate px-2 pb-1.5 text-xs text-muted-foreground">
+                  {user.email}
+                </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/profile">Mi perfil</Link>

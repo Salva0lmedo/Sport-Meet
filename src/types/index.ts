@@ -48,7 +48,7 @@ export interface MessageWithSender {
 export interface UserProfile {
   id: string
   name: string | null
-  email: string
+  email?: string
   image: string | null
   bio: string | null
   favoriteSports: Sport[]
@@ -99,7 +99,7 @@ export const SPORT_EMOJIS: Record<Sport, string> = {
   FOOTBALL: '⚽',
   BASKETBALL: '🏀',
   TENNIS: '🎾',
-  PADEL: '🏸',
+  PADEL: '🏓',
   VOLLEYBALL: '🏐',
   RUNNING: '🏃',
   CYCLING: '🚴',

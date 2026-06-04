@@ -15,7 +15,6 @@ export async function GET(_req: NextRequest, { params }: Params) {
     select: {
       id: true,
       name: true,
-      email: true,
       image: true,
       bio: true,
       favoriteSports: true,
@@ -34,7 +33,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       ? user.ratingsReceived.reduce((sum, r) => sum + r.score, 0) / user.ratingsReceived.length
       : null
 
-  return NextResponse.json({ ...user, ratingsReceived: undefined, averageRating: avgRating })
+  const { ratingsReceived: _, ...publicUser } = user
+  return NextResponse.json({ ...publicUser, averageRating: avgRating })
 }
 
 export async function PUT(req: NextRequest, { params }: Params) {
@@ -54,7 +54,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
   const user = await prisma.user.update({
     where: { id },
     data: parsed.data,
-    select: { id: true, name: true, email: true, image: true, bio: true, favoriteSports: true },
+    select: { id: true, name: true, image: true, bio: true, favoriteSports: true },
   })
 
   return NextResponse.json(user)

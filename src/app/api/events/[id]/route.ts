@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createEventSchema } from '@/lib/validations'
+import { getIO } from '@/lib/io'
 
 interface Params {
   params: Promise<{ id: string }>
@@ -67,8 +68,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
 
   await prisma.event.update({ where: { id }, data: { isActive: false } })
 
-  const g = global as unknown as { io?: { to: (r: string) => { emit: (e: string, d: unknown) => void } } }
-  g.io?.to(`event:${id}`).emit('event-cancelled', { eventId: id })
+  getIO()?.to(`event:${id}`).emit('event-cancelled', { eventId: id })
 
   return NextResponse.json({ success: true })
 }

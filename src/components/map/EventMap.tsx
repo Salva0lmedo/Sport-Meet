@@ -6,6 +6,7 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import type { EventWithDetails } from '@/types'
 import { SPORT_EMOJIS, SPORT_LABELS } from '@/types'
+import { escapeHtml } from '@/lib/utils'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
@@ -25,6 +26,7 @@ export function EventMap({ searchParams }: EventMapProps) {
   useEffect(() => {
     const params = new URLSearchParams()
     if (searchParams.sport) params.set('sport', searchParams.sport)
+    if (searchParams.level) params.set('level', searchParams.level)
     if (lat && lng) {
       params.set('lat', String(lat))
       params.set('lng', String(lng))
@@ -34,6 +36,7 @@ export function EventMap({ searchParams }: EventMapProps) {
     fetch(`/api/events?${params.toString()}`)
       .then((r) => r.json())
       .then(setEvents)
+      .catch(() => {})
   }, [searchParams, lat, lng])
 
   useEffect(() => {
@@ -51,8 +54,15 @@ export function EventMap({ searchParams }: EventMapProps) {
     if (lat && lng) {
       new mapboxgl.Marker({ color: '#22c55e' })
         .setLngLat([lng, lat])
-        .setPopup(new mapboxgl.Popup().setHTML('<p class="text-sm font-medium p-2">Tu ubicación</p>'))
-        .addTo(map.current!)
+        .setPopup(
+          new mapboxgl.Popup().setHTML('<p class="text-sm font-medium p-2">Tu ubicación</p>')
+        )
+        .addTo(map.current)
+    }
+
+    return () => {
+      map.current?.remove()
+      map.current = null
     }
   }, [lat, lng])
 
@@ -68,16 +78,19 @@ export function EventMap({ searchParams }: EventMapProps) {
       el.textContent = SPORT_EMOJIS[event.sport]
 
       const spotsLeft = event.maxPlayers - event._count.participations
+      const safeTitle = escapeHtml(event.title)
+      const safeSport = escapeHtml(SPORT_LABELS[event.sport])
+      const safeDate = escapeHtml(format(new Date(event.date), 'd MMM, HH:mm', { locale: es }))
+      const safeEventId = escapeHtml(event.id)
+
       const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '280px' }).setHTML(`
         <div class="p-3">
-          <p class="font-semibold text-sm mb-1">${event.title}</p>
-          <p class="text-xs text-gray-500 mb-1">
-            ${SPORT_LABELS[event.sport]} · ${format(new Date(event.date), "d MMM, HH:mm", { locale: es })}
-          </p>
+          <p class="font-semibold text-sm mb-1">${safeTitle}</p>
+          <p class="text-xs text-gray-500 mb-1">${safeSport} · ${safeDate}</p>
           <p class="text-xs ${spotsLeft === 0 ? 'text-red-500' : 'text-green-600'}">
             ${spotsLeft === 0 ? 'Completo' : `${spotsLeft} plaza${spotsLeft !== 1 ? 's' : ''} libre${spotsLeft !== 1 ? 's' : ''}`}
           </p>
-          <a href="/events/${event.id}" class="mt-2 block text-center text-xs font-medium text-green-600 hover:underline">
+          <a href="/events/${safeEventId}" class="mt-2 block text-center text-xs font-medium text-green-600 hover:underline">
             Ver detalles →
           </a>
         </div>

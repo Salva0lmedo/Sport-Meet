@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { getSocket } from '@/lib/socket'
 import type { NotificationItem } from '@/types'
@@ -11,29 +11,33 @@ export function useNotifications() {
   const [unreadCount, setUnreadCount] = useState(0)
   const socketRef = useRef(getSocket(session?.user?.id))
 
+  const fetchNotifications = useCallback(async () => {
+    const r = await fetch('/api/notifications')
+    if (!r.ok) return
+    const data: NotificationItem[] = await r.json()
+    setNotifications(data)
+    setUnreadCount(data.filter((n) => !n.read).length)
+  }, [])
+
   useEffect(() => {
     if (!session?.user?.id) return
 
-    fetch('/api/notifications')
-      .then((r) => r.json())
-      .then((data: NotificationItem[]) => {
-        setNotifications(data)
-        setUnreadCount(data.filter((n) => !n.read).length)
-      })
+    fetchNotifications()
 
     const socket = socketRef.current
     socket.connect()
     socket.emit('join-notifications')
 
-    socket.on('new-notification', (notif: NotificationItem) => {
-      setNotifications((prev) => [notif, ...prev])
-      setUnreadCount((c) => c + 1)
-    })
+    const onNotification = () => {
+      fetchNotifications()
+    }
+
+    socket.on('new-notification', onNotification)
 
     return () => {
-      socket.off('new-notification')
+      socket.off('new-notification', onNotification)
     }
-  }, [session?.user?.id])
+  }, [session?.user?.id, fetchNotifications])
 
   const markAllRead = async () => {
     await fetch('/api/notifications/read', { method: 'PUT' })

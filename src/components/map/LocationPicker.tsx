@@ -14,7 +14,13 @@ export function LocationPicker({ onSelect }: LocationPickerProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
   const marker = useRef<mapboxgl.Marker | null>(null)
+  const onSelectRef = useRef(onSelect)
   const [selected, setSelected] = useState<string | null>(null)
+
+  // Keep ref in sync without re-running the map effect
+  useEffect(() => {
+    onSelectRef.current = onSelect
+  })
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return
@@ -34,31 +40,33 @@ export function LocationPicker({ onSelect }: LocationPickerProps) {
         .setLngLat([lng, lat])
         .addTo(map.current!)
 
-      // Reverse geocoding via Mapbox
       try {
         const res = await fetch(
           `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}&language=es`
         )
         const data = await res.json()
         const name = data.features?.[0]?.place_name ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`
-
         setSelected(name)
-        onSelect({ lat, lng, name })
+        onSelectRef.current({ lat, lng, name })
       } catch {
         const name = `${lat.toFixed(4)}, ${lng.toFixed(4)}`
         setSelected(name)
-        onSelect({ lat, lng, name })
+        onSelectRef.current({ lat, lng, name })
       }
     })
 
-    // Use geolocation to center map
     navigator.geolocation?.getCurrentPosition((pos) => {
       map.current?.flyTo({
         center: [pos.coords.longitude, pos.coords.latitude],
         zoom: 13,
       })
     })
-  }, [onSelect])
+
+    return () => {
+      map.current?.remove()
+      map.current = null
+    }
+  }, [])
 
   return (
     <div className="space-y-2">
