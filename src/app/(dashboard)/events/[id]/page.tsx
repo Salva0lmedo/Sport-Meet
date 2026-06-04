@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { JoinButton } from '@/components/events/JoinButton'
 import { SportBadge } from '@/components/shared/SportBadge'
 import { ShareButton } from '@/components/events/ShareButton'
+import { EventLocationMap } from '@/components/map/EventLocationMapClient'
 import { LEVEL_LABELS, LEVEL_COLORS } from '@/types'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
@@ -46,7 +47,7 @@ export default async function EventDetailPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <SportBadge sport={event.sport} size="lg" />
@@ -94,20 +95,29 @@ export default async function EventDetailPage({ params }: Props) {
           </div>
         </div>
 
-        {/* Capacity bar */}
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
             className={cn(
               'h-full rounded-full transition-all',
-              isFull ? 'bg-red-500' : pct >= 75 ? 'bg-yellow-500' : 'bg-green-500'
+              isFull ? 'bg-destructive' : pct >= 75 ? 'bg-yellow-500' : 'bg-primary'
             )}
             style={{ width: `${pct}%` }}
           />
         </div>
       </div>
 
+      {/* Location map */}
+      <div className="rounded-2xl border bg-card p-4 shadow-sm">
+        <h2 className="mb-3 font-semibold">Ubicación</h2>
+        <EventLocationMap
+          lat={event.latitude}
+          lng={event.longitude}
+          locationName={event.locationName}
+        />
+      </div>
+
       {/* Creator */}
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <h2 className="mb-4 font-semibold">Organizador</h2>
         <Link
           href={`/profile/${event.creator.id}`}
@@ -122,7 +132,7 @@ export default async function EventDetailPage({ params }: Props) {
               className="rounded-full"
             />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-semibold text-green-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 font-semibold text-primary">
               {event.creator.name?.[0] ?? '?'}
             </div>
           )}
@@ -131,7 +141,7 @@ export default async function EventDetailPage({ params }: Props) {
       </div>
 
       {/* Participants */}
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <h2 className="mb-4 font-semibold">
           Participantes ({event._count.participations}/{event.maxPlayers})
         </h2>
@@ -147,10 +157,10 @@ export default async function EventDetailPage({ params }: Props) {
                     alt={user.name ?? ''}
                     width={36}
                     height={36}
-                    className="rounded-full ring-2 ring-white transition hover:ring-green-400"
+                    className="rounded-full ring-2 ring-card transition hover:ring-primary"
                   />
                 ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-medium">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-medium">
                     {user.name?.[0] ?? '?'}
                   </div>
                 )}
@@ -160,14 +170,13 @@ export default async function EventDetailPage({ params }: Props) {
               Array.from({ length: Math.min(spotsLeft, 5) }).map((_, i) => (
                 <div
                   key={i}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-gray-300 text-gray-400"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/30"
                 />
               ))}
           </div>
         )}
       </div>
 
-      {/* Chat link */}
       {(isParticipant || isCreator) && (
         <Button className="w-full" size="lg" asChild>
           <Link href={`/events/${event.id}/chat`}>

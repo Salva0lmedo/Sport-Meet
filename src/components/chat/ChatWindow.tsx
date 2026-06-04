@@ -24,16 +24,14 @@ export function ChatWindow({ eventId, currentUserId, initialMessages }: ChatWind
   }, [messages])
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm">
-      {/* Connection status */}
+    <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="flex items-center gap-2 border-b px-4 py-2">
-        <div className={`h-2 w-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-gray-400'}`} />
+        <div className={`h-2 w-2 rounded-full ${isConnected ? 'bg-primary' : 'bg-muted-foreground'}`} />
         <span className="text-xs text-muted-foreground">
           {isConnected ? 'Conectado' : 'Reconectando...'}
         </span>
       </div>
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
           <div className="flex h-32 flex-col items-center justify-center gap-2 text-muted-foreground">
@@ -47,7 +45,6 @@ export function ChatWindow({ eventId, currentUserId, initialMessages }: ChatWind
         <div ref={bottomRef} />
       </div>
 
-      {/* Typing indicator */}
       {typingUsers.length > 0 && (
         <div className="px-4 py-1 text-xs italic text-muted-foreground">
           {typingUsers.length === 1

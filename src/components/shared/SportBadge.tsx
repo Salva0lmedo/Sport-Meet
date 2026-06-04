@@ -3,16 +3,16 @@ import { SPORT_LABELS, SPORT_EMOJIS } from '@/types'
 import { cn } from '@/lib/utils'
 
 const SPORT_BG: Record<Sport, string> = {
-  FOOTBALL: 'bg-green-100 text-green-800',
-  BASKETBALL: 'bg-orange-100 text-orange-800',
-  TENNIS: 'bg-yellow-100 text-yellow-800',
-  PADEL: 'bg-blue-100 text-blue-800',
-  VOLLEYBALL: 'bg-purple-100 text-purple-800',
-  RUNNING: 'bg-red-100 text-red-800',
-  CYCLING: 'bg-cyan-100 text-cyan-800',
-  SWIMMING: 'bg-sky-100 text-sky-800',
-  BADMINTON: 'bg-fuchsia-100 text-fuchsia-800',
-  OTHER: 'bg-gray-100 text-gray-800',
+  FOOTBALL: 'bg-green-500/15 text-green-400',
+  BASKETBALL: 'bg-orange-500/15 text-orange-400',
+  TENNIS: 'bg-yellow-500/15 text-yellow-400',
+  PADEL: 'bg-blue-500/15 text-blue-400',
+  VOLLEYBALL: 'bg-purple-500/15 text-purple-400',
+  RUNNING: 'bg-red-500/15 text-red-400',
+  CYCLING: 'bg-cyan-500/15 text-cyan-400',
+  SWIMMING: 'bg-sky-500/15 text-sky-400',
+  BADMINTON: 'bg-fuchsia-500/15 text-fuchsia-400',
+  OTHER: 'bg-muted text-muted-foreground',
 }
 
 interface SportBadgeProps {

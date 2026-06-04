@@ -21,17 +21,17 @@ interface NavbarProps {
 
 export function Navbar({ user }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/explore" className="flex items-center gap-2 font-bold text-green-700">
+          <Link href="/explore" className="flex items-center gap-2 font-bold text-primary">
             <span className="text-xl">🏅</span>
             <span className="hidden sm:block">SportMeet</span>
           </Link>
           <nav className="hidden items-center gap-4 md:flex">
             <Link
               href="/explore"
-              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               <MapPin className="h-4 w-4" />
               Explorar
@@ -54,7 +54,7 @@ export function Navbar({ user }: NavbarProps) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="flex items-center gap-2 rounded-full ring-2 ring-transparent transition hover:ring-green-400"
+                  className="flex items-center gap-2 rounded-full ring-2 ring-transparent transition hover:ring-primary"
                   aria-label="Menú de usuario"
                 >
                   {user.image ? (
@@ -66,7 +66,7 @@ export function Navbar({ user }: NavbarProps) {
                       className="rounded-full"
                     />
                   ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-sm font-semibold text-green-700">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
                       {user.name?.[0] ?? <UserIcon className="h-4 w-4" />}
                     </div>
                   )}

@@ -17,7 +17,6 @@ export function LocationPicker({ onSelect }: LocationPickerProps) {
   const onSelectRef = useRef(onSelect)
   const [selected, setSelected] = useState<string | null>(null)
 
-  // Keep ref in sync without re-running the map effect
   useEffect(() => {
     onSelectRef.current = onSelect
   })
@@ -27,7 +26,7 @@ export function LocationPicker({ onSelect }: LocationPickerProps) {
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
+      style: 'mapbox://styles/mapbox/dark-v11',
       center: [-3.7038, 40.4168],
       zoom: 11,
     })

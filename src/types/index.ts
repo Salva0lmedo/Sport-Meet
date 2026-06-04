@@ -115,7 +115,7 @@ export const LEVEL_LABELS: Record<Level, string> = {
 }
 
 export const LEVEL_COLORS: Record<Level, string> = {
-  CASUAL: 'bg-green-100 text-green-800',
-  INTERMEDIATE: 'bg-yellow-100 text-yellow-800',
-  COMPETITIVE: 'bg-red-100 text-red-800',
+  CASUAL: 'bg-green-500/15 text-green-400',
+  INTERMEDIATE: 'bg-yellow-500/15 text-yellow-400',
+  COMPETITIVE: 'bg-red-500/15 text-red-400',
 }

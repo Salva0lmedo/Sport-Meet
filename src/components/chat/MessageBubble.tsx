@@ -1,6 +1,5 @@
 import Image from 'next/image'
-import { formatRelativeTime } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { formatRelativeTime, cn } from '@/lib/utils'
 import type { MessageWithSender } from '@/types'
 
 interface MessageBubbleProps {
@@ -22,7 +21,7 @@ export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
               className="rounded-full"
             />
           ) : (
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200 text-xs font-medium">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-medium">
               {message.sender.name?.[0] ?? '?'}
             </div>
           )}
@@ -31,14 +30,14 @@ export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
 
       <div className={cn('max-w-[70%] space-y-0.5', isOwn && 'items-end flex flex-col')}>
         {!isOwn && (
-          <p className="text-xs font-medium text-muted-foreground px-1">{message.sender.name}</p>
+          <p className="px-1 text-xs font-medium text-muted-foreground">{message.sender.name}</p>
         )}
         <div
           className={cn(
             'rounded-2xl px-3.5 py-2 text-sm',
             isOwn
-              ? 'rounded-br-sm bg-green-600 text-white'
-              : 'rounded-bl-sm bg-gray-100 text-gray-900'
+              ? 'rounded-br-sm bg-primary text-primary-foreground'
+              : 'rounded-bl-sm bg-secondary text-secondary-foreground'
           )}
         >
           {message.content}

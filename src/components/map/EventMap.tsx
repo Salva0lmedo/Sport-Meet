@@ -44,7 +44,7 @@ export function EventMap({ searchParams }: EventMapProps) {
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
+      style: 'mapbox://styles/mapbox/dark-v11',
       center: [lng ?? -3.7038, lat ?? 40.4168],
       zoom: 12,
     })
@@ -54,9 +54,7 @@ export function EventMap({ searchParams }: EventMapProps) {
     if (lat && lng) {
       new mapboxgl.Marker({ color: '#22c55e' })
         .setLngLat([lng, lat])
-        .setPopup(
-          new mapboxgl.Popup().setHTML('<p class="text-sm font-medium p-2">Tu ubicación</p>')
-        )
+        .setPopup(new mapboxgl.Popup().setHTML('<p class="text-sm font-medium p-2">Tu ubicación</p>'))
         .addTo(map.current)
     }
 
@@ -86,11 +84,11 @@ export function EventMap({ searchParams }: EventMapProps) {
       const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '280px' }).setHTML(`
         <div class="p-3">
           <p class="font-semibold text-sm mb-1">${safeTitle}</p>
-          <p class="text-xs text-gray-500 mb-1">${safeSport} · ${safeDate}</p>
-          <p class="text-xs ${spotsLeft === 0 ? 'text-red-500' : 'text-green-600'}">
+          <p class="text-xs opacity-70 mb-1">${safeSport} · ${safeDate}</p>
+          <p class="text-xs ${spotsLeft === 0 ? 'text-red-400' : 'text-green-400'}">
             ${spotsLeft === 0 ? 'Completo' : `${spotsLeft} plaza${spotsLeft !== 1 ? 's' : ''} libre${spotsLeft !== 1 ? 's' : ''}`}
           </p>
-          <a href="/events/${safeEventId}" class="mt-2 block text-center text-xs font-medium text-green-600 hover:underline">
+          <a href="/events/${safeEventId}" class="mt-2 block text-center text-xs font-medium text-green-400 hover:underline">
             Ver detalles →
           </a>
         </div>

@@ -22,7 +22,7 @@ interface EventHistoryProps {
 
 export function EventHistory({ createdEvents, joinedEvents }: EventHistoryProps) {
   return (
-    <div className="rounded-2xl border bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border bg-card p-6 shadow-sm">
       <Tabs defaultValue="created">
         <TabsList className="mb-4">
           <TabsTrigger value="created">
@@ -47,20 +47,25 @@ export function EventHistory({ createdEvents, joinedEvents }: EventHistoryProps)
 
 function EventItems({ events }: { events: EventItem[] }) {
   if (events.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">Sin quedadas aún</p>
+    return (
+      <div className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
+        <span className="text-3xl">🏅</span>
+        <p className="text-sm">Sin quedadas aún</p>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-3">
       {events.map((event) => (
         <Link key={event.id} href={`/events/${event.id}`}>
-          <div className="flex items-center justify-between rounded-xl border p-3 hover:border-green-400 transition">
+          <div className="flex items-center justify-between rounded-xl border p-3 transition hover:border-primary/50">
             <div className="flex items-center gap-3">
               <SportBadge sport={event.sport} size="sm" showLabel={false} />
               <div>
-                <p className="font-medium text-sm line-clamp-1">{event.title}</p>
+                <p className="line-clamp-1 text-sm font-medium">{event.title}</p>
                 <p className="text-xs text-muted-foreground">
-                  {format(new Date(event.date), "d MMM yyyy, HH:mm", { locale: es })}
+                  {format(new Date(event.date), 'd MMM yyyy, HH:mm', { locale: es })}
                 </p>
               </div>
             </div>

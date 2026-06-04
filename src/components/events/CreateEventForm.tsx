@@ -30,7 +30,6 @@ export function CreateEventForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<CreateEventInput>({
     resolver: zodResolver(createEventSchema),
@@ -61,10 +60,10 @@ export function CreateEventForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="rounded-2xl border bg-white p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-4">
         <div>
           <Label htmlFor="title">Título *</Label>
-          <Input id="title" {...register('title')} placeholder="Ej: Fútbol 7 en el parque" />
+          <Input id="title" {...register('title')} placeholder="Ej: Fútbol 7 en el parque" className="mt-1" />
           {errors.title && <p className="mt-1 text-xs text-destructive">{errors.title.message}</p>}
         </div>
 
@@ -75,6 +74,7 @@ export function CreateEventForm() {
             {...register('description')}
             placeholder="Describe la quedada, qué llevar, nivel requerido..."
             rows={3}
+            className="mt-1"
           />
         </div>
 
@@ -82,7 +82,7 @@ export function CreateEventForm() {
           <div>
             <Label>Deporte *</Label>
             <Select onValueChange={(v) => setValue('sport', v as Sport)}>
-              <SelectTrigger>
+              <SelectTrigger className="mt-1">
                 <SelectValue placeholder="Selecciona deporte" />
               </SelectTrigger>
               <SelectContent>
@@ -98,11 +98,8 @@ export function CreateEventForm() {
 
           <div>
             <Label>Nivel *</Label>
-            <Select
-              defaultValue={Level.CASUAL}
-              onValueChange={(v) => setValue('level', v as Level)}
-            >
-              <SelectTrigger>
+            <Select defaultValue={Level.CASUAL} onValueChange={(v) => setValue('level', v as Level)}>
+              <SelectTrigger className="mt-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -119,7 +116,7 @@ export function CreateEventForm() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label htmlFor="date">Fecha y hora *</Label>
-            <Input id="date" type="datetime-local" {...register('date')} />
+            <Input id="date" type="datetime-local" {...register('date')} className="mt-1" />
             {errors.date && <p className="mt-1 text-xs text-destructive">{errors.date.message}</p>}
           </div>
 
@@ -131,6 +128,7 @@ export function CreateEventForm() {
               min={2}
               max={100}
               {...register('maxPlayers', { valueAsNumber: true })}
+              className="mt-1"
             />
             {errors.maxPlayers && (
               <p className="mt-1 text-xs text-destructive">{errors.maxPlayers.message}</p>
@@ -139,8 +137,7 @@ export function CreateEventForm() {
         </div>
       </div>
 
-      {/* Location picker */}
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <Label className="mb-3 block">Ubicación *</Label>
         <LocationPicker
           onSelect={(loc) => {

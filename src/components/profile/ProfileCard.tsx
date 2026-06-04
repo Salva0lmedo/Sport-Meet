@@ -23,13 +23,12 @@ interface ProfileCardProps {
 
 export function ProfileCard({ user, isOwn }: ProfileCardProps) {
   const [ratingOpen, setRatingOpen] = useState(false)
-
   const profileIncomplete = isOwn && (!user.bio || user.favoriteSports.length === 0)
 
   return (
-    <div className="rounded-2xl border bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border bg-card p-6 shadow-sm">
       {profileIncomplete && (
-        <div className="mb-4 flex items-center justify-between rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+        <div className="mb-4 flex items-center justify-between rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-400">
           <span>Completa tu perfil para que otros te conozcan mejor</span>
           <a href="/profile/edit" className="ml-3 font-medium underline underline-offset-2">
             Editar
@@ -44,10 +43,10 @@ export function ProfileCard({ user, isOwn }: ProfileCardProps) {
             alt={user.name ?? 'Avatar'}
             width={80}
             height={80}
-            className="rounded-full ring-2 ring-green-200"
+            className="rounded-full ring-2 ring-primary/30"
           />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-2xl font-bold text-green-700">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/20 text-2xl font-bold text-primary">
             {user.name?.[0] ?? '?'}
           </div>
         )}
@@ -81,15 +80,11 @@ export function ProfileCard({ user, isOwn }: ProfileCardProps) {
           <div className="mt-4 flex gap-6">
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Trophy className="h-4 w-4" />
-              <span>
-                <strong>{user._count.createdEvents}</strong> organizadas
-              </span>
+              <span><strong className="text-foreground">{user._count.createdEvents}</strong> organizadas</span>
             </div>
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Users className="h-4 w-4" />
-              <span>
-                <strong>{user._count.participations}</strong> participaciones
-              </span>
+              <span><strong className="text-foreground">{user._count.participations}</strong> participaciones</span>
             </div>
           </div>
         </div>
