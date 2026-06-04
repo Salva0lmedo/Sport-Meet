@@ -2,7 +2,18 @@
   "permissions": {
     "allow": [
       "PowerShell(New-Item *)",
-      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 10 | Select-Object StatusCode, @{N='Bytes';E={$_.RawContentLength}})"
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 10 | Select-Object StatusCode, @{N='Bytes';E={$_.RawContentLength}})",
+      "Bash(Get-ChildItem -Force)",
+      "Bash(Select-Object Name, PSIsContainer)",
+      "Bash(Format-Table -AutoSize)",
+      "Bash(npm run *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git commit -m 'chore: add Railway deployment config *)",
+      "Bash(git push *)",
+      "Bash(git commit -m 'fix: prevent socket.io initialization during SSR *)",
+      "Bash(git rm *)",
+      "Bash(git commit -m 'chore: remove nixpacks.toml — conflicts with Railpack auto-detection *)"
     ]
   }
 }
